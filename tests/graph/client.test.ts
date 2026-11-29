@@ -275,6 +275,19 @@ describe('searchPages', () => {
     const results = await searchPages({ query: 'hello', limit: 2 });
     expect(results.map((r) => r.id)).toEqual(['1', '2']);
   });
+
+  it('stops following nextLinks once the limit is reached', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({
+        value: [{ id: '1' }, { id: '2' }],
+        '@odata.nextLink': 'https://graph.microsoft.com/v1.0/x?$skiptoken=a',
+      }),
+    );
+
+    const results = await searchPages({ query: 'hello', limit: 2 });
+    expect(results.map((r) => r.id)).toEqual(['1', '2']);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('updatePage', () => {

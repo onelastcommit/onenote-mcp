@@ -138,11 +138,12 @@ interface PageResponse<T> {
 export const paginate = async <T>(
   path: string,
   options: RequestOptions = {},
+  maxItems = Infinity,
 ): Promise<T[]> => {
   const all: T[] = [];
   let next: string | undefined = path;
   let pageOptions: RequestOptions | undefined = options;
-  while (next) {
+  while (next && all.length < maxItems) {
     // graphRequest yields undefined for an empty 200/204 body — stop rather than deref it.
     const page: PageResponse<T> | undefined = await graphRequest<PageResponse<T> | undefined>(
       next,
@@ -154,5 +155,5 @@ export const paginate = async <T>(
     // nextLink is a fully-qualified URL with its own query string — clear our overrides.
     pageOptions = undefined;
   }
-  return all;
+  return all.slice(0, maxItems);
 };
