@@ -18,16 +18,15 @@ export const searchPages = async (options: SearchPagesOptions): Promise<Page[]> 
   // page title + content. Quoting the term keeps it safe across odata.
   const escaped = query.replaceAll('"', '\\"');
   const top = Math.max(1, Math.min(limit, 100));
-  const pages = await paginate<Page>('/me/onenote/pages', {
+  // $top is a page size, not a total cap, so cap paginate to avoid walking every match.
+  return paginate<Page>('/me/onenote/pages', {
     query: {
       $search: `"${escaped}"`,
       $select: PAGE_SELECT,
       $expand: PAGE_EXPAND,
       $top: top,
     },
-  });
-  // $top is a page size, not a total cap — paginate follows nextLinks until exhausted.
-  return pages.slice(0, limit);
+  }, limit);
 };
 
 export const getPage = (pageId: string): Promise<Page> =>
